@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
-      - uses: messense/setup-cargo-portable@main
+      - uses: messense/setup-cargo-portable@v1
         with:
           targets: aarch64-unknown-linux-gnu.2.17
           prepare: 'true'
@@ -29,7 +29,7 @@ Run after checkout and Rust setup so `rust-toolchain.toml` applies. Hosts: x64 a
 
 | Input | Default | Behavior |
 | --- | --- | --- |
-| `version` | `0.5.1` | Exact stable version, optional `v`, or `latest` (uses the public GitHub API, skipping data packs, drafts and prereleases). |
+| `version` | `0.6.0` | Exact stable version, optional `v`, or `latest` (uses the public GitHub API, skipping data packs, drafts and prereleases). |
 | `sha256` | empty | Additional trusted host archive digest. Always checks the release `.sha256` before extraction and checks the executable version. The sidecar alone trusts the same publisher as the archive. |
 | `targets` | empty | Comma, space or newline separated. Only rustup drops deployment suffixes. Universal2 expands to both macOS architectures. Without targets, skips rustup installation. |
 | `clang` | `auto` | Use `CLANG`, then versioned Clang 24 through 16, then `clang`. Set a major such as `20` for `clang-20`, an executable path, or `false` to leave the environment alone. Missing default or numbered packages are installed via apt where available (root or passwordless sudo required). Otherwise preinstall LLVM. |
@@ -40,11 +40,11 @@ Outputs: `version` (without `v`), `path` (executable), `cache-dir` and `cache-hi
 
 ## Release compatibility
 
-[v0.5.1](https://github.com/messense/cargo-portable/releases/tag/v0.5.1) supports `sysroot` and direct ELF `audit`. `prepare: 'true'` runs `sysroot` per spec on this release. Builds can still download headers or libraries. For C++ use Clang 20+ or Apple Clang 17+ on this release.
+[v0.6.0](https://github.com/messense/cargo-portable/releases/tag/v0.6.0) supports `cargo portable prepare`. Both `prepare: 'true'` and `prepare: headers` warm sysroots and C headers for all requested targets. `prepare: cxx` also builds libc++ and libc++abi with Clang 16+ or Apple Clang 15+. Run `cargo portable cache verify` to check managed cache entries.
 
-[Upstream main at 808a96a](https://github.com/messense/cargo-portable/commit/808a96a) also reports 0.5.1, so the Action checks CLI help rather than comparing version numbers. When available, `true` and `headers` use `prepare` with repeated `--target` flags; `cxx` adds `--cxx`. Main also adds `cache`, `doctor`, `targets` and [recursive ELF auditing](https://github.com/messense/cargo-portable/pull/31). These commands and flags are **not in v0.5.1**. The Action installs releases only.
+Use `cargo portable build --audit` to check build outputs automatically. To [audit transitive ELF dependencies](https://github.com/messense/cargo-portable/pull/31), stage the executable and real runtime libraries under a target root, then run `cargo portable audit --recursive --sysroot ./rootfs --target aarch64-unknown-linux-gnu.2.17 ./rootfs/bin/my-app`. The generated link stubs are not runtime libraries.
 
-For a CLI with #31, stage the executable and real runtime libraries under a target root, then run `cargo portable audit --recursive --sysroot ./rootfs --target aarch64-unknown-linux-gnu.2.17 ./rootfs/bin/my-app`. The generated link stubs are not runtime libraries.
+If you pin v0.5.1, `prepare: 'true'` falls back to `sysroot` per target. Explicit `headers` and `cxx` modes require native preparation and fail on that release.
 
 ## Development
 

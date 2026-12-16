@@ -8,13 +8,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
-      - uses: messense/setup-cargo-portable@main
+      - uses: messense/setup-cargo-portable@v1
         with:
-          version: '0.5.1'
-          sha256: 5e771e6d217f6344d596f542dd4ff801535d089e6cd4af7dcbd0c3df0979bf69
+          version: '0.6.0'
+          sha256: a05bda13d1913334ee6d458bae86357567a23eaad6233ba27ff8fd9d70ac1ddb
           targets: aarch64-unknown-linux-gnu.2.17
           prepare: 'true'
           cache: 'true'
-      - run: cargo portable build --release --target aarch64-unknown-linux-gnu.2.17
-      # Replace my-app with the binary name from Cargo.toml.
-      - run: cargo portable audit --target aarch64-unknown-linux-gnu.2.17 target/aarch64-unknown-linux-gnu/release/my-app
+      - run: cargo portable build --release --audit --target aarch64-unknown-linux-gnu.2.17
