@@ -1,18 +1,29 @@
 # setup-cargo-portable
 
-Install a verified [cargo-portable release](https://github.com/messense/cargo-portable/releases), add targets to the active rustup toolchain and optionally warm and persist its cache. This standalone composite Action is local. Copy this directory to `.github/actions/setup-cargo-portable` in your repository before using the [Linux audit](examples/linux-audit.yml) or [cross-build matrix](examples/matrix.yml) workflow.
+Install a verified [cargo-portable release](https://github.com/messense/cargo-portable/releases), add targets to the active rustup toolchain and optionally warm and persist its cache.
+
+Save this workflow as `.github/workflows/cross-build.yml` in your Rust project to build for Linux ARM64 with a glibc 2.17 baseline.
 
 ```yaml
-steps:
-  - uses: actions/checkout@v6
-  - uses: dtolnay/rust-toolchain@stable
-  - uses: ./.github/actions/setup-cargo-portable
-    with:
-      targets: aarch64-unknown-linux-gnu.2.17, x86_64-unknown-linux-musl
-      prepare: 'true'
-      cache: 'true'
-  - run: cargo portable build --target aarch64-unknown-linux-gnu.2.17
+name: Cross-build Linux ARM64
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: messense/setup-cargo-portable@main
+        with:
+          targets: aarch64-unknown-linux-gnu.2.17
+          prepare: 'true'
+          cache: 'true'
+      - run: cargo portable build --release --target aarch64-unknown-linux-gnu.2.17
 ```
+
+See the [Linux audit](examples/linux-audit.yml) and [cross-build matrix](examples/matrix.yml) workflows for more examples.
 
 Run after checkout and Rust setup so `rust-toolchain.toml` applies. Hosts: x64 and ARM64 on glibc Linux, macOS or Windows. Requires Bash, curl, Python 3.9+ with lzma (`python` on Windows, `python3` elsewhere), rustup and an active toolchain. Configure SDKs and accept licenses separately. No GitHub token is required.
 
