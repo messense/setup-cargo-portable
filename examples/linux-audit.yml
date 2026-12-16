@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
-      - uses: ./.github/actions/setup-cargo-portable
+      - uses: messense/setup-cargo-portable@main
         with:
           version: '0.5.1'
           sha256: 5e771e6d217f6344d596f542dd4ff801535d089e6cd4af7dcbd0c3df0979bf69

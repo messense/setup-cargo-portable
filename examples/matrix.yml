@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
-      - uses: ./.github/actions/setup-cargo-portable
+      - uses: messense/setup-cargo-portable@main
         with:
           targets: ${{ matrix.target }}
           clang: 'false'
