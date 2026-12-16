@@ -1,0 +1,64 @@
+name: Setup cargo-portable
+description: Verify and install cargo-portable, add Rust targets and warm the sysroot cache
+inputs:
+  version:
+    description: Release version with or without v, or latest
+    default: '0.5.1'
+  sha256:
+    description: Optional additional trusted SHA-256 pin for the host archive
+  targets:
+    description: Comma or whitespace separated cargo-portable target specs
+  clang:
+    description: auto, false, a Clang major version or an executable path
+    default: auto
+  prepare:
+    description: false, true (best available), sysroot, headers or cxx
+    default: 'false'
+  cache:
+    description: Restore and save the cargo-portable cache with actions/cache
+    default: 'false'
+outputs:
+  version:
+    description: Installed version without v
+    value: ${{ steps.install.outputs.version }}
+  path:
+    description: Absolute cargo-portable executable path
+    value: ${{ steps.install.outputs.path }}
+  cache-dir:
+    description: CARGO_PORTABLE_CACHE_DIR for subsequent steps
+    value: ${{ steps.install.outputs.cache-dir }}
+  cache-hit:
+    description: Exact actions/cache hit (empty on miss or disabled)
+    value: ${{ steps.cache.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      env:
+        CP_VERSION: ${{ inputs.version }}
+        CP_PIN: ${{ inputs.sha256 }}
+        CP_TARGETS: ${{ inputs.targets }}
+        CP_CLANG: ${{ inputs.clang }}
+        CP_PREPARE: ${{ inputs.prepare }}
+        CP_CACHE: ${{ inputs.cache }}
+      run: |
+        python=python3
+        if [[ "$RUNNER_OS" == Windows ]]; then python=python; fi
+        "$python" -I "$GITHUB_ACTION_PATH/setup.py"
+    - id: cache
+      if: inputs.cache == 'true'
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: ${{ steps.install.outputs.cache-dir }}
+        key: cargo-portable-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.install.outputs.key }}
+    - if: inputs.prepare != 'false'
+      shell: bash
+      env:
+        CP_TARGETS: ${{ inputs.targets }}
+        CP_PREPARE: ${{ inputs.prepare }}
+        CP_BINARY: ${{ steps.install.outputs.path }}
+      run: |
+        python=python3
+        if [[ "$RUNNER_OS" == Windows ]]; then python=python; fi
+        "$python" -I "$GITHUB_ACTION_PATH/setup.py" prepare

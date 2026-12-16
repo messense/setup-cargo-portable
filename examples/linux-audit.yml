@@ -1,0 +1,20 @@
+name: Build and audit Linux ARM64
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: ./.github/actions/setup-cargo-portable
+        with:
+          version: '0.5.1'
+          sha256: 5e771e6d217f6344d596f542dd4ff801535d089e6cd4af7dcbd0c3df0979bf69
+          targets: aarch64-unknown-linux-gnu.2.17
+          prepare: 'true'
+          cache: 'true'
+      - run: cargo portable build --release --target aarch64-unknown-linux-gnu.2.17
+      # Replace my-app with the binary name from Cargo.toml.
+      - run: cargo portable audit --target aarch64-unknown-linux-gnu.2.17 target/aarch64-unknown-linux-gnu/release/my-app
