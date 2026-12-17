@@ -55,7 +55,7 @@ def release(value):
             "",
         )
     if not re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", value):
-        raise ValueError("Expected a stable cargo-portable version like 0.6.0 or latest")
+        raise ValueError("Expected a stable cargo-portable version like 0.7.1 or latest")
     return value.lstrip("v")
 
 
