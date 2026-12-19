@@ -22,7 +22,9 @@ def run(*args):
     subprocess.run(args, check=True)
 
 
-def download(url):
+def download(url, token=""):
+    # curl reads the header from stdin, so the token stays out of its arguments.
+    header = ["-H", "@-"] if token else []
     return subprocess.check_output(
         [
             "curl",
@@ -34,15 +36,23 @@ def download(url):
             "3",
             "--max-time",
             "180",
+            *header,
             url,
-        ]
+        ],
+        input=f"Authorization: Bearer {token}\n".encode() if token else None,
     )
 
 
 def release(value):
     if value == "latest":
+        # Without a token the API allows 60 requests an hour per IP address,
+        # which runners share. The workflow token is valid only on github.com.
+        server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+        token = os.environ.get("GH_TOKEN", "") if server == "https://github.com" else ""
         releases = json.loads(
-            download(f"https://api.github.com/repos/{REPO}/releases?per_page=100")
+            download(
+                f"https://api.github.com/repos/{REPO}/releases?per_page=100", token
+            )
         )
         value = next(
             (

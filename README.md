@@ -29,7 +29,7 @@ Run after checkout and Rust setup so `rust-toolchain.toml` applies. Hosts: x64 a
 
 | Input | Default | Behavior |
 | --- | --- | --- |
-| `version` | `0.8.0` | Exact stable version, optional `v`, or `latest` (uses the public GitHub API, skipping data packs, drafts and prereleases). |
+| `version` | `0.8.0` | Exact stable version, optional `v`, or `latest` (asks the GitHub API with the workflow token on github.com, skipping data packs, drafts and prereleases). |
 | `sha256` | empty | Additional trusted host archive digest. Always checks the release `.sha256` before extraction and checks the executable version. The sidecar alone trusts the same publisher as the archive. |
 | `attestation` | `true` | Verify the host archive's build provenance attestation with `gh attestation verify` before extraction. It must come from the cargo-portable release workflow at the version's tag, so a replaced archive fails even with a matching `.sha256`. Fails if `gh` is missing. Set `false` for releases before v0.7.0, which have no attestations. |
 | `targets` | empty | Comma, space or newline separated. Only rustup drops deployment suffixes. Universal2 expands to both macOS architectures. Without targets, skips rustup installation. |
