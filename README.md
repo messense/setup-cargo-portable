@@ -29,7 +29,7 @@ Run after checkout and Rust setup so `rust-toolchain.toml` applies. Hosts: x64 a
 
 | Input | Default | Behavior |
 | --- | --- | --- |
-| `version` | `0.7.1` | Exact stable version, optional `v`, or `latest` (uses the public GitHub API, skipping data packs, drafts and prereleases). |
+| `version` | `0.8.0` | Exact stable version, optional `v`, or `latest` (uses the public GitHub API, skipping data packs, drafts and prereleases). |
 | `sha256` | empty | Additional trusted host archive digest. Always checks the release `.sha256` before extraction and checks the executable version. The sidecar alone trusts the same publisher as the archive. |
 | `targets` | empty | Comma, space or newline separated. Only rustup drops deployment suffixes. Universal2 expands to both macOS architectures. Without targets, skips rustup installation. |
 | `clang` | `auto` | Use `CLANG`, then versioned Clang 24 through 16, then `clang`. Set a major such as `20` for `clang-20`, an executable path, or `false` to leave the environment alone. Missing default or numbered packages are installed via apt where available (root or passwordless sudo required). Otherwise preinstall LLVM. |
@@ -40,7 +40,7 @@ Outputs: `version` (without `v`), `path` (executable), `cache-dir` and `cache-hi
 
 ## Release compatibility
 
-[v0.7.1](https://github.com/messense/cargo-portable/releases/tag/v0.7.1) supports `cargo portable prepare` and bundles Clang in glibc Linux, macOS, and Windows release archives. Set `clang: 'false'` to let `cargo-portable` use its bundled Clang without setting `CLANG`. Both `prepare: 'true'` and `prepare: headers` warm sysroots and C headers for all requested targets. `prepare: cxx` also builds libc++ and libc++abi with Clang 16+ or Apple Clang 15+. Run `cargo portable cache verify` to check managed cache entries.
+[v0.8.0](https://github.com/messense/cargo-portable/releases/tag/v0.8.0) supports `cargo portable prepare` and bundles Clang in glibc Linux, macOS, and Windows release archives. Set `clang: 'false'` to let `cargo-portable` use its bundled Clang without setting `CLANG`. Both `prepare: 'true'` and `prepare: headers` warm sysroots and C headers for all requested targets. `prepare: cxx` also builds libc++ and libc++abi with Clang 16+ or Apple Clang 15+. Run `cargo portable cache verify` to check managed cache entries.
 
 Use `cargo portable build --audit` to check build outputs automatically. To [audit transitive ELF dependencies](https://github.com/messense/cargo-portable/pull/31), stage the executable and real runtime libraries under a target root, then run `cargo portable audit --recursive --sysroot ./rootfs --target aarch64-unknown-linux-gnu.2.17 ./rootfs/bin/my-app`. The generated link stubs are not runtime libraries.
 
