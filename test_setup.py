@@ -28,6 +28,21 @@ class SetupTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 setup.release(invalid)
 
+    def test_latest_sends_token_on_stdin(self):
+        with patch.object(subprocess, "check_output", return_value=b"[]") as curl:
+            for server, sent in (
+                ("https://github.com", True),
+                ("https://ghes.example", False),
+            ):
+                env = {"GH_TOKEN": "secret", "GITHUB_SERVER_URL": server}
+                with patch.dict(os.environ, env), self.assertRaises(ValueError):
+                    setup.release("latest")
+                args, kwargs = curl.call_args
+                self.assertNotIn("secret", " ".join(args[0]))
+                self.assertEqual(
+                    kwargs["input"], b"Authorization: Bearer secret\n" if sent else None
+                )
+
     def test_hosts(self):
         self.assertEqual(
             setup.asset("Darwin", "arm64"), "cargo-portable-aarch64-apple-darwin.tar.xz"
