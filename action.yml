@@ -6,6 +6,9 @@ inputs:
     default: '0.8.0'
   sha256:
     description: Optional additional trusted SHA-256 pin for the host archive
+  attestation:
+    description: Verify the host archive attestation with gh
+    default: 'true'
   targets:
     description: Comma or whitespace separated cargo-portable target specs
   clang:
@@ -42,6 +45,8 @@ runs:
         CP_CLANG: ${{ inputs.clang }}
         CP_PREPARE: ${{ inputs.prepare }}
         CP_CACHE: ${{ inputs.cache }}
+        CP_ATTESTATION: ${{ inputs.attestation }}
+        GH_TOKEN: ${{ github.token }}
       run: |
         python=python3
         if [[ "$RUNNER_OS" == Windows ]]; then python=python; fi
