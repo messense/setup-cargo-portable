@@ -2,6 +2,7 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -62,14 +63,34 @@ class SetupTests(unittest.TestCase):
                     patch.object(setup, "download", side_effect=[check, payload]),
                     self.assertRaises(ValueError),
                 ):
-                    setup.install("0.5.1", name, pin, root)
+                    setup.install("0.5.1", name, pin, root, None)
                 output.assert_not_called()
                 self.assertEqual(list(root.iterdir()), [])
             output.return_value = "cargo-portable 0.5.1"
             with patch.object(setup, "download", side_effect=[checksum, data]):
-                binary, _ = setup.install("0.5.1", name, digest, root)
+                binary, _ = setup.install("0.5.1", name, digest, root, None)
             self.assertEqual(binary.read_bytes(), b"program")
             self.assertFalse((root / "other").exists())
+            binary.unlink()
+            failure = subprocess.CalledProcessError(1, "gh")
+            with (
+                patch.object(setup, "download", side_effect=[checksum, data]),
+                patch.object(setup, "run", side_effect=failure) as run,
+                self.assertRaises(subprocess.CalledProcessError),
+            ):
+                setup.install("0.7.1", name, "", root, "gh")
+            run.assert_called_once_with(
+                "gh",
+                "attestation",
+                "verify",
+                root / name,
+                "--repo",
+                "messense/cargo-portable",
+                "--cert-identity",
+                "https://github.com/messense/cargo-portable/.github/workflows/release.yml@refs/tags/v0.7.1",
+                "--deny-self-hosted-runners",
+            )
+            self.assertFalse(binary.exists())
 
     @patch.object(setup, "run")
     @patch.object(
@@ -112,6 +133,7 @@ class SetupTests(unittest.TestCase):
                 CP_PREPARE="true",
                 CP_CACHE="true",
                 CP_CLANG="false",
+                CP_ATTESTATION="false",
             ),
         ):
             for name in ("PATH", "OUTPUT", "ENV"):
@@ -142,6 +164,21 @@ class SetupTests(unittest.TestCase):
             self.assertNotEqual(first, key(specs))
             with self.assertRaises(ValueError):
                 key("--help")
+
+    @patch.object(setup, "install")
+    @patch("shutil.which", return_value=None)
+    def test_attestation_requires_gh(self, which, install):
+        env = dict(
+            CP_TARGETS="",
+            CP_PREPARE="false",
+            CP_CACHE="false",
+            CP_ATTESTATION="true",
+            CP_VERSION="0.7.1",
+        )
+        with patch.dict(os.environ, env), self.assertRaises(ValueError):
+            setup.main()
+        which.assert_called_once_with("gh")
+        install.assert_not_called()
 
     @patch.object(setup, "emit")
     @patch.object(setup, "output", return_value="Ubuntu clang version 20.1.0")

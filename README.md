@@ -25,12 +25,13 @@ jobs:
 
 See the [Linux audit](examples/linux-audit.yml) and [cross-build matrix](examples/matrix.yml) workflows for more examples.
 
-Run after checkout and Rust setup so `rust-toolchain.toml` applies. Hosts: x64 and ARM64 on glibc Linux, macOS or Windows. Requires Bash, curl, Python 3.9+ with lzma (`python` on Windows, `python3` elsewhere), rustup and an active toolchain. Configure SDKs and accept licenses separately. No GitHub token is required.
+Run after checkout and Rust setup so `rust-toolchain.toml` applies. Hosts: x64 and ARM64 on glibc Linux, macOS or Windows. Requires Bash, curl, Python 3.9+ with lzma (`python` on Windows, `python3` elsewhere), rustup, an active toolchain and, unless `attestation` is `false`, GitHub CLI (preinstalled on GitHub-hosted runners). Configure SDKs and accept licenses separately. Attestation verification uses the job's `github.token`; it needs no extra permissions.
 
 | Input | Default | Behavior |
 | --- | --- | --- |
 | `version` | `0.7.1` | Exact stable version, optional `v`, or `latest` (uses the public GitHub API, skipping data packs, drafts and prereleases). |
 | `sha256` | empty | Additional trusted host archive digest. Always checks the release `.sha256` before extraction and checks the executable version. The sidecar alone trusts the same publisher as the archive. |
+| `attestation` | `true` | Verify the host archive's build provenance attestation with `gh attestation verify` before extraction. It must come from the cargo-portable release workflow at the version's tag, so a replaced archive fails even with a matching `.sha256`. Fails if `gh` is missing. Set `false` for releases before v0.7.0, which have no attestations. |
 | `targets` | empty | Comma, space or newline separated. Only rustup drops deployment suffixes. Universal2 expands to both macOS architectures. Without targets, skips rustup installation. |
 | `clang` | `auto` | Use `CLANG`, then versioned Clang 24 through 16, then `clang`. Set a major such as `20` for `clang-20`, an executable path, or `false` to leave the environment alone. Missing default or numbered packages are installed via apt where available (root or passwordless sudo required). Otherwise preinstall LLVM. |
 | `prepare` | `false` | Requires targets when enabled. `true` selects the best available mode. `sysroot` forces sysroots only. `headers` and `cxx` require native preparation and fail if unavailable. |
@@ -44,7 +45,7 @@ Outputs: `version` (without `v`), `path` (executable), `cache-dir` and `cache-hi
 
 Use `cargo portable build --audit` to check build outputs automatically. To [audit transitive ELF dependencies](https://github.com/messense/cargo-portable/pull/31), stage the executable and real runtime libraries under a target root, then run `cargo portable audit --recursive --sysroot ./rootfs --target aarch64-unknown-linux-gnu.2.17 ./rootfs/bin/my-app`. The generated link stubs are not runtime libraries.
 
-If you pin v0.5.1, `prepare: 'true'` falls back to `sysroot` per target. Explicit `headers` and `cxx` modes require native preparation and fail on that release.
+If you pin v0.5.1, set `attestation: 'false'`, and `prepare: 'true'` falls back to `sysroot` per target. Explicit `headers` and `cxx` modes require native preparation and fail on that release.
 
 ## Development
 

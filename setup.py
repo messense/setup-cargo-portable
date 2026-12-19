@@ -76,7 +76,7 @@ def asset(system, machine):
     return f"cargo-portable-{arch}-{host}"
 
 
-def install(version, name, pin, directory):
+def install(version, name, pin, directory, gh):
     url = f"https://github.com/{REPO}/releases/download/v{version}/{name}"
     checksum = download(url + ".sha256").decode().strip()
     match = re.fullmatch(
@@ -90,6 +90,19 @@ def install(version, name, pin, directory):
     if digest != match[1].lower() or (pin and digest != pin.lower()):
         raise ValueError(f"SHA-256 mismatch for {name}")
     archive.write_bytes(data)
+    if gh:
+        workflow = f"https://github.com/{REPO}/.github/workflows/release.yml"
+        run(
+            gh,
+            "attestation",
+            "verify",
+            archive,
+            "--repo",
+            REPO,
+            "--cert-identity",
+            f"{workflow}@refs/tags/v{version}",
+            "--deny-self-hosted-runners",
+        )
     # Read only the expected member, never unpack arbitrary archive paths.
     if name.endswith(".zip"):
         binary = directory / "cargo-portable.exe"
@@ -193,11 +206,20 @@ def main():
         return prepare(env["CP_BINARY"], specs, mode)
     if env["CP_CACHE"] not in ("true", "false"):
         raise ValueError("cache must be true or false")
+    if env["CP_ATTESTATION"] not in ("true", "false"):
+        raise ValueError("attestation must be true or false")
+    gh = None
+    if env["CP_ATTESTATION"] == "true":
+        gh = shutil.which("gh")
+        if not gh:
+            raise ValueError(
+                "Attestation verification needs gh; install GitHub CLI or set attestation: false"
+            )
     version = release(env["CP_VERSION"])
     name = asset(platform.system(), platform.machine())
     temp = Path(env["RUNNER_TEMP"])
     directory = Path(tempfile.mkdtemp(prefix="cargo-portable-", dir=temp))
-    binary, digest = install(version, name, env["CP_PIN"], directory)
+    binary, digest = install(version, name, env["CP_PIN"], directory, gh)
     print(f"Verified {name} v{version}: {digest}", flush=True)
     if specs:
         run("rustup", "target", "add", *dict.fromkeys(s.split(".")[0] for s in specs))
