@@ -10,8 +10,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: messense/setup-cargo-portable@v1
         with:
-          version: '0.8.0'
-          sha256: 5855ebd0575be3132422df4d66b4c0d66135d7294765ed5bbef1c375debd3df8
+          version: '0.8.1'
+          sha256: 77cb32f98a184f56a329e82b49683eda9bf0cdc6be30e6231cda077cbeff3bdf
           targets: aarch64-unknown-linux-gnu.2.17
           prepare: 'true'
           cache: 'true'
