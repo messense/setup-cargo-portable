@@ -25,7 +25,7 @@ jobs:
           cache: 'true'
       - shell: bash
         run: |
-          test "$(cargo portable --version)" = 'cargo-portable 0.9.1'
+          test "$(cargo portable --version)" = 'cargo-portable 0.10.0'
           "$CLANG" --version
           cargo portable cache verify
           cargo new --vcs none smoke
