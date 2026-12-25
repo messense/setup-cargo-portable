@@ -3,7 +3,7 @@ description: Verify and install cargo-portable, add Rust targets and warm the sy
 inputs:
   version:
     description: Release version with or without v, or latest
-    default: '0.11.0'
+    default: '0.11.1'
   sha256:
     description: Optional additional trusted SHA-256 pin for the host archive
   attestation:
