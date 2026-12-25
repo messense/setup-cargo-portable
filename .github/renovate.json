@@ -1,0 +1,48 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "ignorePaths": [],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update default cargo-portable version across action, CI, docs, and setup.py",
+      "managerFilePatterns": [
+        "/^action\\.yml$/",
+        "/^\\.github/workflows/ci\\.yml$/",
+        "/^README\\.md$/",
+        "/^setup\\.py$/"
+      ],
+      "matchStrings": [
+        "version:\\n\\s+description:[^\\n]+\\n\\s+default: '(?<currentValue>\\d+\\.\\d+\\.\\d+)'",
+        "cargo-portable (?<currentValue>\\d+\\.\\d+\\.\\d+)'",
+        "cargo-portable version like (?<currentValue>\\d+\\.\\d+\\.\\d+) or latest",
+        "\\| `version` \\| `(?<currentValue>\\d+\\.\\d+\\.\\d+)` \\|",
+        "\\[v(?<currentValue>\\d+\\.\\d+\\.\\d+)\\]\\(",
+        "https://github\\.com/messense/cargo-portable/releases/tag/v(?<currentValue>\\d+\\.\\d+\\.\\d+)\\)"
+      ],
+      "depNameTemplate": "messense/cargo-portable",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Update cargo-portable version and sha256 pin in examples/linux-audit.yml",
+      "managerFilePatterns": ["/^examples/linux-audit\\.yml$/"],
+      "matchStrings": [
+        "version: '(?<currentValue>v\\d+\\.\\d+\\.\\d+)'\\n\\s+sha256: (?<currentDigest>[a-f0-9]{64})"
+      ],
+      "depNameTemplate": "messense/cargo-portable",
+      "datasourceTemplate": "github-release-attachments",
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^(?<version>v\\d+\\.\\d+\\.\\d+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchPackageNames": ["messense/cargo-portable"],
+      "groupName": "cargo-portable",
+      "commitMessageTopic": "cargo-portable"
+    }
+  ]
+}
